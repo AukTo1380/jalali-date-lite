@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   toJalali, toGregorian, isLeapJalali, jalaliMonthLength, isValidJalali,
-  formatJalali, formatJalaliLong, dateToJalali, parseJalali, AFGHAN_MONTHS, PERSIAN_MONTHS,
+  formatJalali, formatJalaliLong, dateToJalali, parseJalali, addDays, diffDays,
+  AFGHAN_MONTHS, PERSIAN_MONTHS,
 } from './index.js';
 
 test('Nowruz anchors', () => {
@@ -74,5 +75,44 @@ test('parseJalali reads back both long formats for every month', () => {
   for (let jm = 1; jm <= 12; jm += 1) for (const names of [AFGHAN_MONTHS, PERSIAN_MONTHS]) {
     const d = { jy: 1405, jm, jd: 5 };
     assert.deepEqual(parseJalali(formatJalaliLong(d, names)), d);
+  }
+});
+
+test('addDays crosses month and year boundaries', () => {
+  assert.deepEqual(addDays({ jy: 1404, jm: 6, jd: 31 }, 1), { jy: 1404, jm: 7, jd: 1 }); // 31-day first half
+  assert.deepEqual(addDays({ jy: 1404, jm: 7, jd: 30 }, 1), { jy: 1404, jm: 8, jd: 1 }); // 30-day second half
+  assert.deepEqual(addDays({ jy: 1404, jm: 12, jd: 29 }, 1), { jy: 1405, jm: 1, jd: 1 }); // end of non-leap year (Esfand 29)
+  assert.deepEqual(addDays({ jy: 1404, jm: 1, jd: 1 }, -1), { jy: 1403, jm: 12, jd: 30 }); // minus 1 from 1404/01/01 -> 1403/12/30
+});
+
+test('addDays handles leap year 1403', () => {
+  assert.deepEqual(addDays({ jy: 1403, jm: 12, jd: 29 }, 1), { jy: 1403, jm: 12, jd: 30 });
+  assert.deepEqual(addDays({ jy: 1403, jm: 12, jd: 29 }, 2), { jy: 1404, jm: 1, jd: 1 }); // +1 more -> 1404/01/01
+  assert.deepEqual(addDays({ jy: 1403, jm: 12, jd: 30 }, 1), { jy: 1404, jm: 1, jd: 1 }); // end of leap year
+  assert.deepEqual(addDays({ jy: 1404, jm: 1, jd: 1 }, -1), { jy: 1403, jm: 12, jd: 30 });
+});
+
+test('addDays supports zero and negative n', () => {
+  const d = { jy: 1405, jm: 9, jd: 28 };
+  assert.deepEqual(addDays(d, 0), d);
+  assert.deepEqual(addDays({ jy: 1405, jm: 1, jd: 1 }, -366), { jy: 1403, jm: 12, jd: 30 }); // back across leap year 1403
+});
+
+test('diffDays is signed (b - a) and round-trips with addDays', () => {
+  const a = { jy: 1403, jm: 1, jd: 1 };
+  const b = { jy: 1404, jm: 1, jd: 1 };
+  assert.equal(diffDays(a, b), 366); // across leap year 1403
+  assert.equal(diffDays(b, a), -366);
+  assert.equal(diffDays(a, a), 0);
+
+  const cases = [
+    [{ jy: 1404, jm: 6, jd: 31 }, { jy: 1404, jm: 7, jd: 1 }],
+    [{ jy: 1404, jm: 12, jd: 29 }, { jy: 1405, jm: 1, jd: 1 }],
+    [{ jy: 1403, jm: 12, jd: 29 }, { jy: 1404, jm: 1, jd: 1 }],
+    [{ jy: 1399, jm: 1, jd: 1 }, { jy: 1405, jm: 9, jd: 28 }],
+  ];
+  for (const [from, to] of cases) {
+    assert.deepEqual(addDays(from, diffDays(from, to)), to);
+    assert.deepEqual(addDays(to, diffDays(to, from)), from);
   }
 });
