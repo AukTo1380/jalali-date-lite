@@ -32,6 +32,7 @@ isLeapJalali(1403);                 // true
 | `dateToJalali(date)` | JS `Date` to Jalali |
 | `isLeapJalali(jy)` / `jalaliMonthLength(jy, jm)` / `isValidJalali(...)` | Helpers |
 | `formatJalali`, `formatJalaliLong` | Text output |
+| `parseJalali(text)` | Reads `1405/09/28`, `۱۴۰۵-۹-۲۸` or `28 قوس 1405` |
 | `AFGHAN_MONTHS`, `PERSIAN_MONTHS` | Month name lists |
 
 Valid Jalali years: -61 to 3177. The tests convert every day from 1950 to 2070 both ways.
