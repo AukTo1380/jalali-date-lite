@@ -16,3 +16,5 @@ export function toGregorian(jy: number, jm: number, jd: number): GregorianDate;
 export function dateToJalali(date: Date): JalaliDate;
 export function formatJalali(date: JalaliDate, sep?: string): string;
 export function formatJalaliLong(date: JalaliDate, names?: readonly string[]): string;
+/** Read '1405/09/28', '۱۴۰۵-۹-۲۸' or '28 قوس 1405'. Throws RangeError if the date does not exist. */
+export function parseJalali(text: string): JalaliDate;
