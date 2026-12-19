@@ -27,7 +27,7 @@ isLeapJalali(1403);                 // true
 
 | Function | What it does |
 |---|---|
-| `toJalali(gy, gm, gd)` | Gregorian to Jalali (month is 1 to 12) |
+| `toJalali(gy, gm, gd)` | Gregorian to Jalali (month is 1 to 12). Throws `RangeError` for dates that do not exist |
 | `toGregorian(jy, jm, jd)` | Jalali to Gregorian. Throws `RangeError` for dates that do not exist |
 | `dateToJalali(date)` | JS `Date` to Jalali |
 | `isLeapJalali(jy)` / `jalaliMonthLength(jy, jm)` / `isValidJalali(...)` | Helpers |
