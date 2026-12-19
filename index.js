@@ -75,6 +75,11 @@ function d2j(jdn) {
   return { jy, jm: 7 + div(k, 30), jd: mod(k, 30) + 1 };
 }
 
+function gregorianMonthLength(gy, gm) {
+  if (gm === 2) return gy % 4 === 0 && (gy % 100 !== 0 || gy % 400 === 0) ? 29 : 28;
+  return [4, 6, 9, 11].includes(gm) ? 30 : 31;
+}
+
 /** True if the Jalali year is a leap year (Esfand/Hoot has 30 days). */
 export function isLeapJalali(jy) {
   return jalCal(jy, false).leap === 0;
@@ -94,8 +99,10 @@ export function isValidJalali(jy, jm, jd) {
     jy >= -61 && jy <= 3177 && jm >= 1 && jm <= 12 && jd >= 1 && jd <= jalaliMonthLength(jy, jm);
 }
 
-/** Gregorian -> Jalali. gm is 1 to 12. */
+/** Gregorian -> Jalali. gm is 1 to 12. Throws RangeError for dates that do not exist. */
 export function toJalali(gy, gm, gd) {
+  const ok = [gy, gm, gd].every(Number.isInteger) && gm >= 1 && gm <= 12 && gd >= 1 && gd <= gregorianMonthLength(gy, gm);
+  if (!ok) throw new RangeError(`Invalid Gregorian date: ${gy}/${gm}/${gd}`);
   return d2j(g2d(gy, gm, gd));
 }
 
