@@ -11,7 +11,7 @@ Tiny Jalali (Solar Hijri) date converter with **Afghan month names** (حمل، �
 
 ## Install
 ```bash
-npm install github:AukTo1380/jalali-date-lite
+npm install jalali-date-lite
 ```
 
 ## Use

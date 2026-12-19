@@ -5,8 +5,35 @@
   "type": "module",
   "main": "index.js",
   "exports": "./index.js",
-  "scripts": { "test": "node --test" },
-  "keywords": ["jalali", "solar-hijri", "shamsi", "persian", "dari", "afghanistan", "calendar", "date"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "jalali",
+    "solar-hijri",
+    "shamsi",
+    "persian",
+    "dari",
+    "afghanistan",
+    "calendar",
+    "date"
+  ],
   "license": "MIT",
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "Hussain (https://github.com/AukTo1380)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AukTo1380/jalali-date-lite.git"
+  },
+  "homepage": "https://github.com/AukTo1380/jalali-date-lite#readme",
+  "bugs": {
+    "url": "https://github.com/AukTo1380/jalali-date-lite/issues"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ]
 }
