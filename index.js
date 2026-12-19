@@ -117,6 +117,20 @@ export function dateToJalali(date) {
   return toJalali(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
+/** Add n days to a Jalali date. n may be negative or zero. */
+export function addDays({ jy, jm, jd }, n) {
+  if (!isValidJalali(jy, jm, jd)) throw new RangeError(`Invalid Jalali date: ${jy}/${jm}/${jd}`);
+  if (!Number.isInteger(n)) throw new RangeError(`Invalid day count: ${n}`);
+  return d2j(j2d(jy, jm, jd) + n);
+}
+
+/** Signed day difference: days from a to b (b - a). addDays(a, diffDays(a, b)) == b. */
+export function diffDays(a, b) {
+  if (!isValidJalali(a.jy, a.jm, a.jd)) throw new RangeError(`Invalid Jalali date: ${a.jy}/${a.jm}/${a.jd}`);
+  if (!isValidJalali(b.jy, b.jm, b.jd)) throw new RangeError(`Invalid Jalali date: ${b.jy}/${b.jm}/${b.jd}`);
+  return j2d(b.jy, b.jm, b.jd) - j2d(a.jy, a.jm, a.jd);
+}
+
 /** 'YYYY/MM/DD' string. */
 export function formatJalali({ jy, jm, jd }, sep = '/') {
   const p = (n) => String(n).padStart(2, '0');
