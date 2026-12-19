@@ -127,3 +127,24 @@ export function formatJalali({ jy, jm, jd }, sep = '/') {
 export function formatJalaliLong({ jy, jm, jd }, names = AFGHAN_MONTHS) {
   return `${jd} ${names[jm - 1]} ${jy}`;
 }
+
+/**
+ * Read a typed Jalali date such as '1405/09/28', '۱۴۰۵-۹-۲۸' or '28 قوس 1405'.
+ * Afghan and Iranian month names both work. Throws RangeError if the date does not exist.
+ */
+export function parseJalali(text) {
+  const s = String(text)
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .trim();
+  let jy, jm, jd;
+  let m = /^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})$/.exec(s);
+  if (m) [jy, jm, jd] = m.slice(1).map(Number);
+  else if ((m = /^(\d{1,2})\s+(\S+)\s+(\d{4})$/.exec(s))) {
+    jd = Number(m[1]);
+    jm = Math.max(AFGHAN_MONTHS.indexOf(m[2]), PERSIAN_MONTHS.indexOf(m[2])) + 1;
+    jy = Number(m[3]);
+  }
+  if (!isValidJalali(jy, jm, jd)) throw new RangeError(`Invalid Jalali date: ${text}`);
+  return { jy, jm, jd };
+}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   toJalali, toGregorian, isLeapJalali, jalaliMonthLength, isValidJalali,
-  formatJalali, formatJalaliLong, dateToJalali, AFGHAN_MONTHS,
+  formatJalali, formatJalaliLong, dateToJalali, parseJalali, AFGHAN_MONTHS, PERSIAN_MONTHS,
 } from './index.js';
 
 test('Nowruz anchors', () => {
@@ -58,4 +58,21 @@ test('invalid Gregorian dates are rejected', () => {
   }
   assert.deepEqual(toJalali(2024, 2, 29), { jy: 1402, jm: 12, jd: 10 });
   assert.throws(() => dateToJalali(new Date('not a date')), RangeError);
+});
+test('parseJalali reads typed dates', () => {
+  const want = { jy: 1405, jm: 9, jd: 28 };
+  for (const t of ['1405/09/28', '1405-9-28', '۱۴۰۵/۰۹/۲۸', '28 قوس 1405', '۲۸ آذر ۱۴۰۵', ' 1405.9.28 ']) {
+    assert.deepEqual(parseJalali(t), want, t);
+  }
+});
+test('parseJalali rejects bad dates', () => {
+  for (const t of ['', 'abc', '1404/12/30', '1405/13/01', '1405/7/31', '28 foo 1405', '05/09/28']) {
+    assert.throws(() => parseJalali(t), RangeError, t);
+  }
+});
+test('parseJalali reads back both long formats for every month', () => {
+  for (let jm = 1; jm <= 12; jm += 1) for (const names of [AFGHAN_MONTHS, PERSIAN_MONTHS]) {
+    const d = { jy: 1405, jm, jd: 5 };
+    assert.deepEqual(parseJalali(formatJalaliLong(d, names)), d);
+  }
 });
