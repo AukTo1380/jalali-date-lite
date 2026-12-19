@@ -52,3 +52,10 @@ test('formatting', () => {
   assert.equal(AFGHAN_MONTHS.length, 12);
   assert.deepEqual(dateToJalali(new Date(2026, 2, 21)), { jy: 1405, jm: 1, jd: 1 });
 });
+test('invalid Gregorian dates are rejected', () => {
+  for (const d of [[2026, 2, 31], [2026, 2, 29], [2026, 13, 1], [2026, 0, 1], [2026, 4, 31], [NaN, 1, 1], [1900, 2, 29]]) {
+    assert.throws(() => toJalali(...d), RangeError, d.join('/'));
+  }
+  assert.deepEqual(toJalali(2024, 2, 29), { jy: 1402, jm: 12, jd: 10 });
+  assert.throws(() => dateToJalali(new Date('not a date')), RangeError);
+});

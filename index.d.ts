@@ -9,7 +9,7 @@ export const PERSIAN_MONTHS: string[];
 export function isLeapJalali(jy: number): boolean;
 export function jalaliMonthLength(jy: number, jm: number): number;
 export function isValidJalali(jy: number, jm: number, jd: number): boolean;
-/** Gregorian to Jalali. gm is 1 to 12. */
+/** Gregorian to Jalali. gm is 1 to 12. Throws RangeError for dates that do not exist. */
 export function toJalali(gy: number, gm: number, gd: number): JalaliDate;
 /** Jalali to Gregorian. Throws RangeError for dates that do not exist. */
 export function toGregorian(jy: number, jm: number, jd: number): GregorianDate;
