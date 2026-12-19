@@ -42,5 +42,9 @@ Valid Jalali years: -61 to 3177. The tests convert every day from 1950 to 2070 b
 npm test
 ```
 
+## Contributing
+
+Help is welcome, also in Dari or Persian. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 MIT
