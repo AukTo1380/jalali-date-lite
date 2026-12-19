@@ -1,0 +1,12 @@
+{
+  "name": "jalali-date-lite",
+  "version": "1.0.0",
+  "description": "Tiny Jalali (Solar Hijri) date converter with Afghan month names (Hamal, Saur, ...). Zero dependencies.",
+  "type": "module",
+  "main": "index.js",
+  "exports": "./index.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["jalali", "solar-hijri", "shamsi", "persian", "dari", "afghanistan", "calendar", "date"],
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}

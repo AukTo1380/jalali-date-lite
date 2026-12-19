@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  toJalali, toGregorian, isLeapJalali, jalaliMonthLength, isValidJalali,
+  formatJalali, formatJalaliLong, dateToJalali, AFGHAN_MONTHS,
+} from './index.js';
+
+test('Nowruz anchors', () => {
+  assert.deepEqual(toJalali(2024, 3, 20), { jy: 1403, jm: 1, jd: 1 });
+  assert.deepEqual(toJalali(2025, 3, 21), { jy: 1404, jm: 1, jd: 1 });
+  assert.deepEqual(toJalali(2026, 3, 21), { jy: 1405, jm: 1, jd: 1 });
+});
+test('known dates', () => {
+  assert.deepEqual(toJalali(2026, 12, 19), { jy: 1405, jm: 9, jd: 28 });
+  assert.deepEqual(toJalali(2000, 1, 1), { jy: 1378, jm: 10, jd: 11 });
+  assert.deepEqual(toGregorian(1405, 1, 1), { gy: 2026, gm: 3, gd: 21 });
+});
+test('leap years', () => {
+  for (const y of [1399, 1403, 1408]) assert.equal(isLeapJalali(y), true, String(y));
+  for (const y of [1400, 1401, 1402, 1404, 1405]) assert.equal(isLeapJalali(y), false, String(y));
+  assert.equal(jalaliMonthLength(1403, 12), 30);
+  assert.equal(jalaliMonthLength(1404, 12), 29);
+  assert.equal(jalaliMonthLength(1404, 1), 31);
+  assert.equal(jalaliMonthLength(1404, 8), 30);
+});
+test('round trip over 120 years, day by day', () => {
+  let prev = null;
+  for (let t = Date.UTC(1950, 0, 1); t <= Date.UTC(2070, 11, 31); t += 86400000) {
+    const d = new Date(t);
+    const g = { gy: d.getUTCFullYear(), gm: d.getUTCMonth() + 1, gd: d.getUTCDate() };
+    const j = toJalali(g.gy, g.gm, g.gd);
+    assert.ok(isValidJalali(j.jy, j.jm, j.jd), JSON.stringify(j));
+    assert.deepEqual(toGregorian(j.jy, j.jm, j.jd), g);
+    if (prev) { // consecutive days must be consecutive in Jalali too
+      const nextOk = (j.jy === prev.jy && j.jm === prev.jm && j.jd === prev.jd + 1) ||
+        (j.jy === prev.jy && j.jm === prev.jm + 1 && j.jd === 1 && prev.jd === jalaliMonthLength(prev.jy, prev.jm)) ||
+        (j.jy === prev.jy + 1 && j.jm === 1 && j.jd === 1 && prev.jm === 12 && prev.jd === jalaliMonthLength(prev.jy, 12));
+      assert.ok(nextOk, `${JSON.stringify(prev)} -> ${JSON.stringify(j)}`);
+    }
+    prev = j;
+  }
+});
+test('validation', () => {
+  assert.equal(isValidJalali(1404, 12, 30), false);
+  assert.equal(isValidJalali(1403, 12, 30), true);
+  assert.equal(isValidJalali(1404, 13, 1), false);
+  assert.throws(() => toGregorian(1404, 12, 30), RangeError);
+});
+test('formatting', () => {
+  assert.equal(formatJalali({ jy: 1405, jm: 9, jd: 5 }), '1405/09/05');
+  assert.equal(formatJalaliLong({ jy: 1405, jm: 9, jd: 28 }), '28 قوس 1405');
+  assert.equal(AFGHAN_MONTHS.length, 12);
+  assert.deepEqual(dateToJalali(new Date(2026, 2, 21)), { jy: 1405, jm: 1, jd: 1 });
+});
