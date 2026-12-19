@@ -1,0 +1,18 @@
+export interface JalaliDate { jy: number; jm: number; jd: number }
+export interface GregorianDate { gy: number; gm: number; gd: number }
+
+/** Afghan (Dari) month names, month 1 = Hamal. */
+export const AFGHAN_MONTHS: string[];
+/** Iranian (Persian) month names, month 1 = Farvardin. */
+export const PERSIAN_MONTHS: string[];
+
+export function isLeapJalali(jy: number): boolean;
+export function jalaliMonthLength(jy: number, jm: number): number;
+export function isValidJalali(jy: number, jm: number, jd: number): boolean;
+/** Gregorian to Jalali. gm is 1 to 12. */
+export function toJalali(gy: number, gm: number, gd: number): JalaliDate;
+/** Jalali to Gregorian. Throws RangeError for dates that do not exist. */
+export function toGregorian(jy: number, jm: number, jd: number): GregorianDate;
+export function dateToJalali(date: Date): JalaliDate;
+export function formatJalali(date: JalaliDate, sep?: string): string;
+export function formatJalaliLong(date: JalaliDate, names?: readonly string[]): string;
